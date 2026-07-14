@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMatch | Premium AI Recommendation Engine</title>
+    <meta name="description" content="A premium multi-category recommendation chatbot and dashboard for Books, Movies, and Games. Discover your next favorite item based on mood, language, and genre.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <!-- Premium Ambient Background Glows -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- ============================================================
+         AUTH GATE — Login / Register / Guest
+         ============================================================ -->
+    <div id="auth-gate" class="auth-gate">
+        <div class="auth-gate-inner">
+            <div class="auth-brand">
+                <span class="auth-brand-icon">✨</span>
+                <h1 class="auth-brand-title">SmartMatch</h1>
+                <p class="auth-brand-subtitle">Entertainment Recommendation System</p>
+            </div>
+
+            <div class="auth-card glass-card">
+                <!-- Tab Switcher -->
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="auth-tab-login" data-auth-tab="login">User</button>
+                    <button class="auth-tab" id="auth-tab-register" data-auth-tab="register">Register</button>
+                    <button class="auth-tab" id="auth-tab-admin" data-auth-tab="admin">Admin</button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <form class="auth-form active" id="auth-login-form">
+                    <div class="auth-form-group">
+                        <label for="login-username">Username</label>
+                        <input type="text" id="login-username" placeholder="Enter your username" autocomplete="off" required>
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="off" required>
+                    </div>
+                    <p class="auth-error" id="login-error"></p>
+                    <button type="submit" class="auth-btn auth-btn-primary">
+                        <span>🔓</span> Login
+                    </button>
+                </form>
+
+                <!-- REGISTER FORM -->
+                <form class="auth-form" id="auth-register-form">
+                    <div class="auth-form-group">
+                        <label for="reg-username">Username</label>
+                        <input type="text" id="reg-username" placeholder="Choose a username (min 3 chars)" autocomplete="off" required minlength="3">
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="reg-password">Password</label>
+                        <input type="password" id="reg-password" placeholder="Choose a password (min 4 chars)" autocomplete="off" required minlength="4">
+                    </div>
+                    <div class="auth-form-group">
+                        <label for="reg-password-confirm">Confirm Password</label>
+                        <input type="password" id="reg-password-confirm" placeholder="Re-enter your password" autocomplete="off" required>
+                    </div>
+                    <div class="auth-form-row">
+                        <div class="auth-form-group">
+                            <label for="reg-genre">Favourite Genre</label>
+                            <select id="reg-genre">
+                                <option value="Fantasy">Fantasy</option>
+                                <option value="Science Fiction">Science Fiction</option>
+                                <option value="Drama">Drama</option>
+                                <option value="Action">Action</option>
+                                <option value="Comedy">Comedy</option>
+                                <option value="Non-Fiction">Non-Fiction</option>
+                                <option value="RPG">RPG</option>
+                                <option value="FPS">FPS</option>
+                                <option value="Puzzle">Puzzle</option>
+                            </select>
+                        </div>
+                        <div class="auth-form-group">
+                            <label for="reg-category">Favourite Category</label>
+                            <select id="reg-category">
+                                <option value="Books">📚 Books</option>
+                                <option value="Movies">🎬 Movies</option>
+                                <option value="Games">🎮 Games</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="auth-error" id="register-error"></p>
+                    <button type="submit" class="auth-btn auth-btn-primary">
+                        <span>📝</span> Create Account
+                    </button>
+                </form>
+
+                <!-- ADMIN FORM -->
+                <form class="auth-form" id="auth-admin-form">
+                    <div class="auth-form-group">
+                        <label for="admin-gate-password">Admin Password</label>
+                        <input type="password" id="admin-gate-password" placeholder="Enter admin password" autocomplete="off" required>
+                    </div>
+                    <p class="auth-error" id="admin-gate-error"></p>
+                    <button type="submit" class="auth-btn auth-btn-primary" style="background: linear-gradient(135deg, #ef4444, #991b1b); box-shadow: 0 4px 20px rgba(239,68,68,0.3);">
+                        <span>⚙️</span> Access Admin Panel
+                    </button>
+                </form>
+
+                <!-- DIVIDER -->
+                <div class="auth-divider">
+                    <span>or</span>
+                </div>
+
+                <!-- GUEST BUTTON -->
+                <button class="auth-btn auth-btn-ghost" id="auth-guest-btn">
+                    <span>👤</span> Continue as Guest
+                </button>
+            </div>
+
+            <p class="auth-footer-text">Profiles are stored locally in your browser.</p>
+        </div>
+    </div>
+
+    <div class="app-container" id="app-container" style="display: none;">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-icon">✨</span>
+                <div class="logo-text">
+                    <h1>SmartMatch</h1>
+                    <p class="subtitle">Multi-Category Recommendation Chatbot (v3.0 Companion)</p>
+                </div>
+            </div>
+            
+            <div id="profile-widget" class="profile-widget">
+                <!-- Will be dynamically updated by JS -->
+                <div class="profile-avatar" id="profile-avatar-btn">👤</div>
+                <div class="profile-info">
+                    <span class="welcome-text">Welcome, Guest</span>
+                    <button class="profile-action-btn" id="edit-profile-btn" aria-label="Edit Profile">Setup Profile</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main class="main-layout">
+            
+            <!-- LEFT SECTION: NAVIGATION & CONTROLS -->
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" id="tab-btn-chatbot" data-target="tab-chatbot" aria-label="Chatbot Advisor">
+                    <span class="nav-icon">💬</span> Chatbot Advisor
+                </button>
+                <button class="nav-btn" id="tab-btn-bundle" data-target="tab-bundle" aria-label="Mood Bundle Roller">
+                    <span class="nav-icon">🎁</span> Surprise Bundle
+                </button>
+                <button class="nav-btn" id="tab-btn-explore" data-target="tab-explore" aria-label="Explore Library">
+                    <span class="nav-icon">🔍</span> Explore Library
+                </button>
+                <button class="nav-btn" id="tab-btn-dashboard" data-target="tab-dashboard" aria-label="Database Dashboard">
+                    <span class="nav-icon">📊</span> Stats Dashboard
+                </button>
+
+                <div class="nav-divider"></div>
+
+                <!-- QUICK FAVORITES -->
+                <div class="quick-favorites-section">
+                    <h3>Favorites <span class="fav-count" id="fav-count-badge">0</span></h3>
+                    <ul class="favorites-list" id="favorites-list-container">
+                        <!-- Filled by JS -->
+                        <li class="empty-list-msg">No favorites added yet.</li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- CENTER SECTION: ACTIVE TAB PANELS -->
+            <section class="tab-content-area" aria-live="polite">
+                
+                <!-- TAB 1: INTERACTIVE CHATBOT -->
+                <div class="tab-panel active" id="tab-chatbot">
+                    <div class="card glass-card chatbot-card">
+                        <div class="chatbot-header">
+                            <div class="chatbot-status">
+                                <span class="status-dot online" id="chatbot-status-dot"></span>
+                                <div>
+                                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                        <h2>SmartMatch AI Assistant</h2>
+                                        <span id="ai-badge" class="ai-status-badge mode-local">Local Mode</span>
+                                    </div>
+                                    <p class="chatbot-online-desc" id="chatbot-status-desc">Running locally using keyword filters</p>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary btn-sm" id="clear-chat-btn">Clear Chat</button>
+                        </div>
+                        
+                        <div class="chat-messages" id="chat-messages-container">
+                            <!-- JS will inject messages -->
+                            <div class="bot-message-wrapper" style="max-width:100%">
+                                <div class="bot-avatar-icon">✨</div>
+                                <div class="message bot-message">
+                                    <p>Hey! I'm <strong>SmartMatch</strong> 👋 - your AI advisor for <strong>Books, Movies &amp; Games</strong>.<br>Tell me your mood, language, genre, or difficulty and I'll find your perfect match from <strong>3,000+ items</strong>!</p>
+                                    <div class="msg-suggest-chips">
+                                        <button class="suggest-chip" data-prompt="dark Hindi movie">🎬 Dark Hindi Movie</button>
+                                        <button class="suggest-chip" data-prompt="chill English book for beginners">📖 Chill Beginner Book</button>
+                                        <button class="suggest-chip" data-prompt="thrilling PC game">🎮 Thrilling PC Game</button>
+                                        <button class="suggest-chip" data-prompt="give me a romantic bundle">🎁 Romantic Bundle</button>
+                                        <button class="suggest-chip" data-prompt="fantasy book advanced">🧙 Advanced Fantasy</button>
+                                        <button class="suggest-chip" data-prompt="help">❓ What can you do?</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form class="chat-input-area" id="chatbot-form" onsubmit="return false;">
+                            <input type="text" id="chat-input-field" placeholder='Try: "dark Hindi movie", "chill book", "fantasy PC game", "find Tolkien"...' required autocomplete="off" aria-label="Type message to chatbot">
+                            <button type="submit" class="btn btn-primary" id="chat-send-btn">Send ⚡</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TAB 2: MOOD BUNDLE ROLLER -->
+                <div class="tab-panel" id="tab-bundle">
+                    <div class="card glass-card bundle-roller-card">
+                        <div class="panel-header">
+                            <h2>Surprise Mood Bundle</h2>
+                            <p>Generate a curated bundle featuring 1 Book, 1 Movie, and 1 Game matching your exact mood vibe.</p>
+                        </div>
+
+                        <!-- Mood selector cards -->
+                        <div class="mood-selection-grid">
+                            <button class="mood-card" data-mood="dark" aria-label="Select Dark mood">
+                                <span class="mood-emoji">🔮</span>
+                                <span class="mood-name">Dark</span>
+                                <span class="mood-desc">Intense & Mysterious</span>
+                            </button>
+                            <button class="mood-card" data-mood="chill" aria-label="Select Chill mood">
+                                <span class="mood-emoji">🌴</span>
+                                <span class="mood-name">Chill</span>
+                                <span class="mood-desc">Relaxed & Puzzle-like</span>
+                            </button>
+                            <button class="mood-card" data-mood="adventurous" aria-label="Select Adventurous mood">
+                                <span class="mood-emoji">🧗</span>
+                                <span class="mood-name">Adventurous</span>
+                                <span class="mood-desc">Fantasy & RPG Journeys</span>
+                            </button>
+                            <button class="mood-card" data-mood="funny" aria-label="Select Funny mood">
+                                <span class="mood-emoji">🎈</span>
+                                <span class="mood-name">Funny</span>
+                                <span class="mood-desc">Lighthearted & Comedy</span>
+                            </button>
+                            <button class="mood-card" data-mood="romantic" aria-label="Select Romantic mood">
+                                <span class="mood-emoji">💖</span>
+                                <span class="mood-name">Romantic</span>
+                                <span class="mood-desc">Drama & Fairy Tales</span>
+                            </button>
+                            <button class="mood-card" data-mood="thrilling" aria-label="Select Thrilling mood">
+                                <span class="mood-emoji">⚡</span>
+                                <span class="mood-name">Thrilling</span>
+                                <span class="mood-desc">Action & FPS Thrills</span>
+                            </button>
+                            <button class="mood-card" data-mood="mind-bending" aria-label="Select Mind-bending mood">
+                                <span class="mood-emoji">🌀</span>
+                                <span class="mood-name">Mind-bending</span>
+                                <span class="mood-desc">Sci-Fi & High Strategy</span>
+                            </button>
+                        </div>
+
+                        <div class="bundle-action-area">
+                            <button class="btn btn-primary btn-large" id="roll-bundle-btn" disabled>
+                                Select a Mood to Roll 🎲
+                            </button>
+                        </div>
+
+                        <!-- Slot machine animation and bundle result container -->
+                        <div class="bundle-roller-animation" id="bundle-roller-box" style="display: none;">
+                            <div class="roller-reel" id="reel-book">
+                                <div class="reel-label">📖 Book</div>
+                                <div class="reel-content">Spinning...</div>
+                            </div>
+                            <div class="roller-reel" id="reel-movie">
+                                <div class="reel-label">🎬 Movie</div>
+                                <div class="reel-content">Spinning...</div>
+                            </div>
+                            <div class="roller-reel" id="reel-game">
+                                <div class="reel-label">🎮 Game</div>
+                                <div class="reel-content">Spinning...</div>
+                            </div>
+                        </div>
+
+                        <div class="bundle-results-grid" id="bundle-results-container" style="display: none;">
+                            <!-- Dynamically loaded by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: EXPLORE LIBRARY -->
+                <div class="tab-panel" id="tab-explore">
+                    <div class="card glass-card explore-card">
+                        <div class="explore-header">
+                            <div class="search-bar-container">
+                                <input type="text" id="library-search-input" placeholder="Search by title, author, director, summary..." aria-label="Search library text input">
+                                <span class="search-icon-inside">🔍</span>
+                            </div>
+                            <div class="category-tabs" id="explore-category-tabs">
+                                <button class="category-tab active" data-category="all">All</button>
+                                <button class="category-tab" data-category="books">Books</button>
+                                <button class="category-tab" data-category="movies">Movies</button>
+                                <button class="category-tab" data-category="games">Games</button>
+                            </div>
+                        </div>
+
+                        <!-- Advanced Filtering Dropdowns -->
+                        <div class="filters-container">
+                            <div class="filter-group">
+                                <label for="filter-genre">Genre</label>
+                                <select id="filter-genre" aria-label="Filter by genre">
+                                    <option value="all">All Genres</option>
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            <div class="filter-group" id="filter-lang-group">
+                                <label for="filter-language">Language</label>
+                                <select id="filter-language" aria-label="Filter by language">
+                                    <option value="all">All Languages</option>
+                                    <option value="English">English</option>
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="Kannada">Kannada</option>
+                                    <option value="Marathi">Marathi</option>
+                                    <option value="Gujarati">Gujarati</option>
+                                </select>
+                            </div>
+                            <div class="filter-group" id="filter-mood-group">
+                                <label for="filter-mood">Mood</label>
+                                <select id="filter-mood" aria-label="Filter by mood">
+                                    <option value="all">All Moods</option>
+                                    <option value="Light">Light</option>
+                                    <option value="Serious">Serious</option>
+                                    <option value="Casual">Casual</option>
+                                    <option value="Intense">Intense</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="sort-by">Sort By</label>
+                                <select id="sort-by" aria-label="Sort options">
+                                    <option value="title-asc">Title (A-Z)</option>
+                                    <option value="title-desc">Title (Z-A)</option>
+                                    <option value="rating">Rating (Highest)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="library-results-info">
+                            <span id="results-count-text">Showing 0 items</span>
+                        </div>
+
+                        <!-- Results Grid -->
+                        <div class="items-display-grid" id="library-results-grid">
+                            <!-- Filled dynamically by JS -->
+                        </div>
+
+                        <!-- Pagination Controls -->
+                        <div class="pagination-controls" id="library-pagination">
+                            <button class="btn btn-secondary btn-sm" id="prev-page-btn">Previous</button>
+                            <span id="pagination-info">Page 1 of 1</span>
+                            <button class="btn btn-secondary btn-sm" id="next-page-btn">Next</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: DASHBOARD / STATISTICS -->
+                <div class="tab-panel" id="tab-dashboard">
+                    <div class="card glass-card dashboard-card">
+                        <div class="panel-header">
+                            <h2>Database Overview & Statistics</h2>
+                            <p>Real-time analytics and insights from your C recommendation databases.</p>
+                        </div>
+
+                        <div class="metrics-grid">
+                            <div class="metric-widget">
+                                <span class="metric-icon">📘</span>
+                                <div class="metric-data">
+                                    <h3 id="stat-count-books">0</h3>
+                                    <p>Total Books</p>
+                                </div>
+                            </div>
+                            <div class="metric-widget">
+                                <span class="metric-icon">🎬</span>
+                                <div class="metric-data">
+                                    <h3 id="stat-count-movies">0</h3>
+                                    <p>Total Movies</p>
+                                </div>
+                            </div>
+                            <div class="metric-widget">
+                                <span class="metric-icon">🎮</span>
+                                <div class="metric-data">
+                                    <h3 id="stat-count-games">0</h3>
+                                    <p>Total Games</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-details-grid">
+                            <div class="details-card">
+                                <h3>Book & Movie Genres</h3>
+                                <div class="stats-bar-chart" id="genre-bars-container">
+                                    <!-- Filled dynamically by JS -->
+                                </div>
+                            </div>
+                            <div class="details-card">
+                                <h3>Language Distribution</h3>
+                                <div class="stats-bar-chart" id="lang-bars-container">
+                                    <!-- Filled dynamically by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                </div>
+
+            </section>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>Entertainment Recommendation System | Admin Panel v1.0 | Developed by Team SmartMatch</p>
+        </footer>
+    </div>
+
+    <!-- ADMIN DASHBOARD FULLSCREEN -->
+                    <div class="fs-admin-layout" id="admin-dashboard-section" style="display:none;">
+                        
+                        <!-- LEFT SIDEBAR -->
+                        <aside class="fs-sidebar">
+                            <div class="fs-sidebar-header">
+                                <span class="fs-sidebar-logo">⚡</span>
+                                <div>
+                                    <h3>Admin Dashboard</h3>
+                                    <p>Welcome Admin</p>
+                                </div>
+                            </div>
+                            
+                            <nav class="fs-sidebar-nav" id="admin-action-tabs">
+                                <!-- Kept classes and data-actions for JS compat -->
+                                <div class="admin-tab" id="admin-logout-btn" style="color: var(--fs-muted); border: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px;">
+                                    <span>🚪</span> Logout Admin
+                                </div>
+                                <div class="admin-tab active" data-action="stats">
+                                    <span>🏠</span> Dashboard Home
+                                </div>
+                                <div class="admin-tab" data-action="add">
+                                    <span>➕</span> Add Record
+                                </div>
+                                <div class="admin-tab" data-action="update">
+                                    <span>✏️</span> Update Record
+                                </div>
+                                <div class="admin-tab" data-action="delete">
+                                    <span>🗑️</span> Delete Record
+                                </div>
+                                <div class="admin-tab" data-action="backup">
+                                    <span>💾</span> Backup
+                                </div>
+                                <div class="admin-tab" data-action="log">
+                                    <span>📜</span> Activity Logs
+                                </div>
+                            </nav>
+
+
+                        </aside>
+
+                        <!-- RIGHT MAIN CONTENT -->
+                        <main class="fs-main">
+                            <!-- TOP NAVBAR -->
+                            <header class="fs-topbar">
+                                <h2>Admin Dashboard</h2>
+                                <div class="fs-topbar-right">
+                                    <div class="fs-search-bar">
+                                        <span>🔍</span>
+                                        <input type="text" placeholder="Search anything...">
+                                    </div>
+                                    <div class="fs-clock">
+                                        <span id="admin-clock-date">Mon, 1 Jan</span>
+                                        <span id="admin-clock-time">00:00</span>
+                                    </div>
+
+                                </div>
+                            </header>
+
+                            <!-- CONTENT AREA -->
+                            <div class="fs-content" id="admin-content-area">
+                                
+                                <!-- STATISTICS PANEL (Dashboard Home) -->
+                                <div class="admin-panel active" id="admin-panel-stats">
+                                    <div class="admin-stats-layout" id="admin-stats-layout">
+                                        <!-- Filled by JS -->
+                                    </div>
+                                </div>
+
+                                <!-- ADD RECORD PANEL -->
+                                <div class="admin-panel" id="admin-panel-add">
+                                    <div class="fs-card form-card">
+                                        <h3 class="fs-card-title">Add New Record</h3>
+                                        <div class="fs-input-group">
+                                            <label>Category</label>
+                                            <select id="admin-add-category">
+                                                <option value="book">Book</option>
+                                                <option value="movie">Movie</option>
+                                                <option value="game">Game</option>
+                                            </select>
+                                        </div>
+                                        <div class="fs-form-grid" id="admin-add-fields">
+                                            <!-- Dynamic fields injected by JS -->
+                                        </div>
+                                        <button class="fs-btn fs-btn-primary" id="admin-add-submit-btn">Add Record</button>
+                                    </div>
+                                </div>
+
+                                <!-- UPDATE RECORD PANEL -->
+                                <div class="admin-panel" id="admin-panel-update">
+                                    <div class="fs-card form-card">
+                                        <h3 class="fs-card-title">Update Record</h3>
+                                        <div class="fs-input-group">
+                                            <label>Category</label>
+                                            <select id="admin-update-category">
+                                                <option value="book">Book</option>
+                                                <option value="movie">Movie</option>
+                                                <option value="game">Game</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="fs-search-wrapper">
+                                            <span class="fs-search-icon">🔍</span>
+                                            <input type="text" id="admin-update-search" placeholder="Search title to update..." autocomplete="off">
+                                            <button class="fs-btn fs-btn-secondary" id="admin-update-search-btn">Find</button>
+                                        </div>
+
+                                        <div class="fs-form-grid" id="admin-update-fields" style="display:none; margin-top:20px;">
+                                            <!-- Dynamic fields injected by JS -->
+                                        </div>
+                                        <button class="fs-btn fs-btn-primary" id="admin-update-submit-btn" style="display:none; margin-top:20px;">Save Changes</button>
+                                    </div>
+                                </div>
+
+                                <!-- DELETE RECORD PANEL -->
+                                <div class="admin-panel" id="admin-panel-delete">
+                                    <div class="fs-card form-card">
+                                        <h3 class="fs-card-title">Delete Record</h3>
+                                        <div class="fs-input-group">
+                                            <label>Category</label>
+                                            <select id="admin-delete-category">
+                                                <option value="book">Book</option>
+                                                <option value="movie">Movie</option>
+                                                <option value="game">Game</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="fs-search-wrapper">
+                                            <span class="fs-search-icon">🔍</span>
+                                            <input type="text" id="admin-delete-search" placeholder="Search title to delete..." autocomplete="off">
+                                            <button class="fs-btn fs-btn-secondary" id="admin-delete-search-btn">Find</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- BACKUP PANEL -->
+                                <div class="admin-panel" id="admin-panel-backup">
+                                    <div class="fs-card backup-card">
+                                        <div class="backup-icon">💾</div>
+                                        <h3 class="fs-card-title" style="text-align:center;">Download System Backup</h3>
+                                        <p style="text-align:center; color: var(--muted); margin-bottom:10px;">Export all Books, Movies, and Games to a JSON file.</p>
+                                        
+                                        <div class="backup-stats">
+                                            <p id="last-backup-text">Last Backup: Never</p>
+                                            <p>Size: ~25KB</p>
+                                            <p>Files: 3 Data Arrays</p>
+                                        </div>
+
+                                        <div class="spinner" id="backup-spinner" style="margin: 0 auto 20px auto; display:none;"></div>
+                                        <button class="fs-btn fs-btn-success" id="admin-backup-btn">Start Backup</button>
+                                    </div>
+                                </div>
+
+                                <!-- ACTION LOG PANEL -->
+                                <div class="admin-panel" id="admin-panel-log">
+                                    <div class="fs-card table-card">
+                                        <div class="table-header-row">
+                                            <h3 class="fs-card-title">Action Logs</h3>
+                                            <select id="admin-log-filter" class="fs-select-small">
+                                                <option value="all">All Actions</option>
+                                                <option value="add">Additions</option>
+                                                <option value="update">Updates</option>
+                                                <option value="delete">Deletions</option>
+                                                <option value="login">Logins</option>
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="fs-table-container">
+                                            <table class="fs-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Date / Time</th>
+                                                        <th>Action</th>
+                                                        <th>Category</th>
+                                                        <th>Record Name</th>
+                                                        <th>Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="admin-log-tbody">
+                                                    <!-- Logs generated by JS -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </main>
+                    </div>
+                
+    <!-- PROFILE DASHBOARD MODAL -->
+    <div class="modal-overlay" id="profile-modal" style="display: none;">
+        <div class="modal-card glass-card profile-dashboard-card" style="max-width: 500px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Profile Dashboard</h2>
+                <button class="close-modal-btn" id="close-profile-modal-btn" aria-label="Close modal" style="position: relative; top: 0; right: 0;">&times;</button>
+            </div>
+            <p>Your SmartMatch user statistics and AI preferences.</p>
+            
+            <div class="profile-stats-box" style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-glass); margin: 15px 0;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: var(--text-muted);">Username</span>
+                    <strong id="dash-username">Guest</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: var(--text-muted);">Favourite Genre</span>
+                    <strong id="dash-genre">Fantasy</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: var(--text-muted);">Favourite Category</span>
+                    <strong id="dash-category">Books</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                    <span style="color: var(--text-muted);">Recommendations Received</span>
+                    <strong id="dash-recs">0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Last Login</span>
+                    <strong id="dash-login">Never</strong>
+                </div>
+            </div>
+
+            <form id="profile-form" onsubmit="return false;">
+                <div style="display: none;">
+                    <h3 style="font-family: 'Outfit', sans-serif; font-size: 1.1rem; margin-bottom: 6px; color: var(--text);">AI Chatbot Settings</h3>
+                    <p style="font-size: 0.75rem; opacity: 0.7; margin-bottom: 12px; line-height: 1.4;">Enter your Google Gemini API Key to activate Real AI Mode. The key is saved locally in your browser storage.</p>
+                    <div class="form-group">
+                        <label for="profile-api-key-input">Gemini API Key</label>
+                        <input type="password" id="profile-api-key-input" placeholder="AIzaSy..." autocomplete="off" style="font-family: monospace;">
+                    </div>
+                </div>
+                <div class="modal-actions" style="margin-top: 20px; display: flex; justify-content: space-between;">
+                    <div>
+                        <button type="button" class="btn btn-secondary" id="dash-delete-btn" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border-color: rgba(239, 68, 68, 0.3);">Delete Account</button>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-secondary" id="dash-logout-btn" style="margin-right: 10px;">Logout</button>
+                        <button type="submit" class="btn btn-primary" id="save-profile-btn" style="display: none;">Save Settings ✨</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AI DETAILED INSIGHTS MODAL -->
+    <div class="modal-overlay" id="insights-modal" style="display: none;">
+        <div class="modal-card glass-card insights-modal-card">
+            <button class="close-modal-btn" id="close-insights-modal-btn" aria-label="Close modal">&times;</button>
+            <div class="insights-header">
+                <span class="insights-icon" id="insights-icon">🎬</span>
+                <div class="insights-title-area">
+                    <span class="item-type-badge badge-movie" id="insights-type-badge">movie</span>
+                    <h2 id="insights-title">Movie Title</h2>
+                    <p class="insights-creator" id="insights-creator">Director: Christopher Nolan</p>
+                </div>
+            </div>
+            
+            <div class="insights-meta-grid">
+                <div class="insights-meta-item">
+                    <span id="insights-lang-label">🌐 Language:</span>
+                    <strong id="insights-lang">English</strong>
+                </div>
+                <div class="insights-meta-item">
+                    <span>🏷️ Genre:</span>
+                    <strong id="insights-genre">Action</strong>
+                </div>
+                <div class="insights-meta-item">
+                    <span id="insights-rating-label">⭐ Rating:</span>
+                    <strong id="insights-rating">U</strong>
+                </div>
+            </div>
+            
+            <div class="insights-summary-container">
+                <h3 class="insights-summary-title">✨ AI Detailed Summary</h3>
+                <div id="insights-summary-content">
+                    <!-- Loading shimmer or AI summary paragraph -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Admin Delete Confirmation Modal -->
+    <div class="admin-modal-overlay" id="admin-delete-modal">
+        <div class="admin-modal-card">
+            <div class="admin-modal-icon">⚠️</div>
+            <h3 class="admin-modal-title">Delete "<span id="modal-delete-title">Item</span>"?</h3>
+            <p class="admin-modal-desc">This action cannot be undone. It will be permanently removed from the dataset.</p>
+            <div class="admin-modal-actions">
+                <button class="btn-cancel" id="admin-modal-cancel">Cancel</button>
+                <button class="btn-confirm-delete" id="admin-modal-confirm">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="data.js?v=3"></script>
+    <script src="app.js?v=3"></script>
+</body>
+</html>
+
